@@ -2,7 +2,7 @@ import { Hono } from 'hono';
 import { setCookie, getCookie, deleteCookie } from 'hono/cookie';
 import { EnvBindings, AppError } from '@/app/config';
 import { authMiddleware } from '@/shared/middleware/auth';
-import { rateLimit, resetRateLimit } from '@/shared/middleware/rateLimitMiddleware';
+import { rateLimit, resetRateLimitForRequest } from '@/shared/middleware/rateLimitMiddleware';
 import { SECURITY_CONFIG } from '@/app/config';
 import { getAvailableProviders } from '@/features/auth/providers/index';
 import { AuthService } from '@/features/auth/authService';
@@ -101,9 +101,8 @@ auth.post('/callback/:provider', rateLimit({
         path: '/',
     });
 
-    // 3. 登录成功，重置限流计数器
-    const clientIp = c.req.header('CF-Connecting-IP') || 'unknown';
-    await resetRateLimit(c, `rl:${clientIp}:/api/auth/callback/${providerName}`);
+    // 3. 登录成功，重置限流计数器（key 按实际挂载路径 /api/oauth/callback/:provider 生成）
+    await resetRateLimitForRequest(c);
 
     return c.json({
         success: true,
@@ -220,9 +219,8 @@ auth.post('/webauthn/login/verify', rateLimit({
         httpOnly: false, secure: true, sameSite: 'Lax', maxAge: 7 * 24 * 60 * 60, path: '/',
     });
 
-    // 登录成功，重置限流计数器
-    const clientIp = c.req.header('CF-Connecting-IP') || 'unknown';
-    await resetRateLimit(c, `rl:${clientIp}:/api/auth/webauthn/login/verify`);
+    // 登录成功，重置限流计数器（key 按实际挂载路径 /api/oauth/webauthn/login/verify 生成）
+    await resetRateLimitForRequest(c);
 
     deleteCookie(c, 'webauthn_login_challenge', { path: '/' });
 

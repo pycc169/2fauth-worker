@@ -129,3 +129,21 @@ export const resetRateLimit = async (c: Context<any>, key: string) => {
         console.error('[RateLimit] Reset failed:', e);
     }
 };
+
+/**
+ * 生成与 rateLimit 默认 keyBuilder 完全一致的 Key（IP + 实际请求路径）
+ * 注意：用 c.req.path（真实 URL 路径）而不是手写路由，避免路由换挂载前缀后重置失效
+ *（例：authRoutes 挂在 /api/oauth，key 实际是 rl:<ip>:/api/oauth/callback/:provider）
+ */
+export const buildRateLimitKey = (c: Context) => {
+    const clientIp = c.req.header('CF-Connecting-IP') || 'unknown';
+    return `rl:${clientIp}:${c.req.path}`;
+};
+
+/**
+ * 重置「当前请求」这条路由的限流计数（成功登录后调用）
+ * 若该路由用了自定义 keyBuilder，请自行把那个 key 传给 resetRateLimit
+ */
+export const resetRateLimitForRequest = async (c: Context<any>) => {
+    await resetRateLimit(c, buildRateLimitKey(c));
+};
