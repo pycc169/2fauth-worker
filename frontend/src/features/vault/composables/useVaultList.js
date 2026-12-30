@@ -83,12 +83,13 @@ export function useVaultList(afterLoadRef = null) {
     })
 
     // 监听数据变化，同步到本地 vault 引用
+    console.log('[vault-dbg] useVaultList setup initial: pages=', data.value?.pages?.length, 'p1first=', data.value?.pages?.[0]?.vault?.[0]?.service)
     watch(data, async (newData) => {
         if (!newData) return
 
         // 智能合并：保留已有账号的 TOTP 实时状态，新增账号初始化响应式属性
         const flatVault = newData.pages.flatMap(p => p.vault || [])
-        console.log('[vault-dbg] watcher fired: pages=', newData.pages.length, 'items=', flatVault.length, 'vaultBefore=', vault.value.length)
+        console.log('[vault-dbg] watcher fired: pages=', newData.pages.length, 'items=', flatVault.length, 'vaultBefore=', vault.value.length, 'p1first=', newData.pages[0]?.vault?.[0]?.service, 'p2first=', newData.pages[1]?.vault?.[0]?.service)
         const merged = flatVault.map(newAcc => {
             const existing = vault.value.find(a => a.id === newAcc.id)
             if (existing) {
