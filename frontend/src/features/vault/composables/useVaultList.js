@@ -47,13 +47,15 @@ export function useVaultList(afterLoadRef = null) {
     // --- Vue Query 分页逻辑 ---
     const fetchVaultPage = async ({ pageParam = 1, queryKey }) => {
         if (!vaultStore.isUnlocked) return { vault: [], pagination: { totalPages: 0 } }
-        return await vaultService.getVault({
+        const res = await vaultService.getVault({
             page: pageParam,
             limit: pageSize.value,
             category: selectedCategory.value === '____UNCATEGORIZED____' ? '' : selectedCategory.value, // Special mapping
             // queryKey[1] is the search string for THIS query's cache key, provided by Vue Query
             search: (queryKey && queryKey.length > 1) ? queryKey[1] : searchQuery.value
         })
+        console.log('[vault-dbg] fetchVaultPage page=', pageParam, 'count=', res?.vault?.length, 'first=', res?.vault?.[0]?.service)
+        return res
     }
 
     const {
@@ -154,6 +156,7 @@ export function useVaultList(afterLoadRef = null) {
     // 使用 invalidateQueries 而非 resetQueries：保留缓存仅标记为过期，
     // 切换回账号列表时可立即从缓存显示，后台静默刷新，无需重新拉取所有分页。
     const fetchVault = () => {
+        console.log('[vault-dbg] invalidateQueries called')
         queryClient.invalidateQueries({ queryKey: ['vault'] })
     }
 
