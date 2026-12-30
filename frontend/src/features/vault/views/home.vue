@@ -89,6 +89,7 @@ const vaultListRef = ref(null)
 let pendingRefetch = false
 
 const handleSuccess = () => {
+  console.log('[vault-dbg] handleSuccess, ref=', !!vaultListRef.value)
   activeTab.value = 'vault'
   // 新增/导入/恢复成功后：强制 vault 查询失效，保证回到列表时拿到最新数据
   queryClient.invalidateQueries({ queryKey: ['vault'] })

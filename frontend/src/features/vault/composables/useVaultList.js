@@ -86,6 +86,7 @@ export function useVaultList(afterLoadRef = null) {
 
         // 智能合并：保留已有账号的 TOTP 实时状态，新增账号初始化响应式属性
         const flatVault = newData.pages.flatMap(p => p.vault || [])
+        console.log('[vault-dbg] watcher fired: pages=', newData.pages.length, 'items=', flatVault.length, 'vaultBefore=', vault.value.length)
         const merged = flatVault.map(newAcc => {
             const existing = vault.value.find(a => a.id === newAcc.id)
             if (existing) {
@@ -132,6 +133,7 @@ export function useVaultList(afterLoadRef = null) {
 
         // 3. 一次赋值完成渲染
         vault.value = merged
+        console.log('[vault-dbg] vault.value set: len=', vault.value.length, 'first=', vault.value[0]?.service)
 
         // 无搜索词时异步保存缓存 (包含分类统计)
         if (!searchQuery.value && vaultStore.isUnlocked) {
