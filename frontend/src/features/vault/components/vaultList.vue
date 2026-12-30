@@ -581,12 +581,13 @@ const handleUnlocked = async () => {
         }
         const vaultData = await vaultStore.getData()
         if (vaultData) {
-            if (vaultData.vault) {
+            // 只有当前还没渲染任何数据时才用本地缓存回填，避免把刚拉回的新列表覆盖成旧缓存
+            if (vaultData.vault && vault.value.length === 0) {
                 vault.value = vaultData.vault
                 setTimeout(() => updateVaultStatus(), 0)
             }
             // 同步恢复分类缓存，确保“秒开”且分类不消失
-            if (vaultData.categoryStats) {
+            if (vaultData.categoryStats && localCategoryStats.value.length === 0) {
                 localCategoryStats.value = vaultData.categoryStats
             }
         }

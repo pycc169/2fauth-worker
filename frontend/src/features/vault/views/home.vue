@@ -51,11 +51,13 @@
 
 <script setup>
 import { ref, nextTick, watch, onMounted } from 'vue'
+import { useQueryClient } from '@tanstack/vue-query'
 import AppSidebar from '@/features/vault/components/appSidebar.vue'
 import { useLayoutStore } from '@/shared/stores/layoutStore'
 import { createAsyncComponent } from '@/shared/utils/asyncHelper'
 
 const layoutStore = useLayoutStore()
+const queryClient = useQueryClient()
 
 const VaultList     = createAsyncComponent(() => import('@/features/vault/components/vaultList.vue'))
 const AddVaultScan  = createAsyncComponent(() => import('@/features/vault/components/addVaultScan.vue'))
@@ -88,6 +90,8 @@ let pendingRefetch = false
 
 const handleSuccess = () => {
   activeTab.value = 'vault'
+  // 新增/导入/恢复成功后：强制 vault 查询失效，保证回到列表时拿到最新数据
+  queryClient.invalidateQueries({ queryKey: ['vault'] })
   if (vaultListRef.value) {
     nextTick(() => vaultListRef.value?.fetchVault())
   } else {

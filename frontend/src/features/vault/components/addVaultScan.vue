@@ -15,6 +15,7 @@
 <script setup>
 import { h, defineAsyncComponent } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { useQueryClient } from '@tanstack/vue-query'
 import { parseOtpUri } from '@/shared/utils/totp'
 import { useVaultStore } from '@/features/vault/store/vaultStore'
 import { vaultService } from '@/features/vault/service/vaultService'
@@ -24,6 +25,7 @@ const QrScanner = defineAsyncComponent(() => import('@/shared/components/qrScann
 
 const emit = defineEmits(['success'])
 const vaultStore = useVaultStore()
+const queryClient = useQueryClient()
 const { t } = i18n.global
 
 const handleScanSuccess = async (uri) => {
@@ -67,6 +69,8 @@ const handleScanSuccess = async (uri) => {
     if (addData.success) {
       ElMessage.success(t('vault.add_success'))
       vaultStore.markDirty() // 实际写入数据，标记缓存过期
+      // 直接让 vue-query 的 vault 查询失效：返回列表时必然重新拉取最新数据
+      queryClient.invalidateQueries({ queryKey: ['vault'] })
       emit('success')
     }
   } catch (err) {

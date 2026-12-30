@@ -45,7 +45,22 @@
             </el-col>
           </el-row>
           <el-form-item :label="$t('common.category_optional')" prop="category">
-            <el-input v-model="newVault.category" :placeholder="$t('vault.input_category_placeholder')" />
+            <el-select
+              v-model="newVault.category"
+              filterable
+              allow-create
+              default-first-option
+              clearable
+              :placeholder="$t('vault.input_category_placeholder')"
+              style="width: 100%"
+            >
+              <el-option
+                v-for="item in categoryOptions"
+                :key="item"
+                :label="item"
+                :value="item"
+              />
+            </el-select>
           </el-form-item>
           <el-form-item class="mt-30">
             <el-button type="primary" :loading="submitting" @click="submitAddVault" class="vault-manual-submit-btn" size="large">{{ $t('vault.confirm_add_btn') }}</el-button>
@@ -57,10 +72,11 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessage } from 'element-plus'
 import { Refresh } from '@element-plus/icons-vue'
+import { useQueryClient } from '@tanstack/vue-query'
 import { bytesToBase32 } from '@/shared/utils/totp'
 import { useVaultStore } from '@/features/vault/store/vaultStore'
 import { vaultService } from '@/features/vault/service/vaultService'
@@ -70,11 +86,29 @@ const emit = defineEmits(['success'])
 const { t } = useI18n()
 
 const vaultStore = useVaultStore()
+const queryClient = useQueryClient()
 const submitting = ref(false)
 const addFormRef = ref(null)
 const newVault = ref({
   service: '', account: '', secret: '', category: '', digits: 6, period: 30, algorithm: 'SHA1'
 })
+
+// 现有分组（下拉选项）：进页面时拉一次；失败用本地缓存兜底，仍失败则只允许新建
+const categoryOptions = ref([])
+const loadCategoryOptions = async () => {
+  try {
+    const res = await vaultService.getVault({ page: 1, limit: 1 })
+    const stats = res?.categoryStats || []
+    categoryOptions.value = stats.filter(s => s.category).map(s => s.category)
+  } catch (e) {
+    try {
+      const cached = await vaultStore.getData()
+      const stats = cached?.categoryStats || []
+      categoryOptions.value = stats.filter(s => s.category).map(s => s.category)
+    } catch (_) { /* 分组下拉拿不到不影响添加 */ }
+  }
+}
+onMounted(loadCategoryOptions)
 
 const validateSecret = (rule, value, callback) => {
   if (!value) {
@@ -114,6 +148,8 @@ const submitAddVault = async () => {
           ElMessage.success(t('vault.add_success'))
           newVault.value = { service: '', account: '', secret: '', category: '', digits: 6, period: 30, algorithm: 'SHA1' }
           vaultStore.markDirty() // 实际写入数据，标记缓存过期
+          // 直接让 vue-query 的 vault 查询失效：返回列表时必然重新拉取最新数据
+          queryClient.invalidateQueries({ queryKey: ['vault'] })
           emit('success')
         }
       } catch (error) {

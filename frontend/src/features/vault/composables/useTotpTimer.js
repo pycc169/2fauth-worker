@@ -16,7 +16,7 @@ import { generateTOTP } from '@/shared/utils/totp'
  * @param {import('vue').ShallowRef} vault - 当前账号列表的 shallowRef
  * @returns Composable lifecycle bindings (auto-mounted via onMounted/onUnmounted)
  */
-export function useTotpTimer(vault) {
+export function useTotpTimer(vault, afterLoadRef = null) {
     let globalTimer = null
 
     /**
@@ -76,6 +76,11 @@ export function useTotpTimer(vault) {
     const startTimer = () => {
         updateVaultStatus() // 立即计算一次
         globalTimer = setInterval(() => updateVaultStatus(), 1000)
+    }
+
+    // 延迟绑定：把 updateVaultStatus 交给 useVaultList，新数据到位时先预计算验证码再一次性渲染（避免 “------” 闪屏）
+    if (afterLoadRef && typeof afterLoadRef === 'object' && 'value' in afterLoadRef) {
+        afterLoadRef.value = updateVaultStatus
     }
 
     const stopTimer = () => {
