@@ -92,8 +92,13 @@ export class AuthService {
             return;
         }
 
+        // 白名单 = OAUTH_ALLOWED_USERS + 追加变量 OAUTH_ALLOWED_USERS_EXTRA（只填新增的，逗号分隔）
         const allowedUsersStr = this.env.OAUTH_ALLOWED_USERS || '';
-        const allowedIdentities = allowedUsersStr.split(',').map((e: string) => e.trim().toLowerCase()).filter(Boolean);
+        const allowedExtraStr = this.env.OAUTH_ALLOWED_USERS_EXTRA || '';
+        const allowedIdentities = `${allowedUsersStr},${allowedExtraStr}`
+            .split(',')
+            .map((e: string) => e.trim().toLowerCase())
+            .filter(Boolean);
 
         // 如果配置了白名单，严格执行
         if (allowedIdentities.length > 0) {

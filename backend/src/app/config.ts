@@ -89,6 +89,7 @@ export type EnvBindings = {
     OAUTH_DROPBOX_CLIENT_SECRET?: string;
     OAUTH_DROPBOX_BACKUP_REDIRECT_URI?: string;
     OAUTH_ALLOWED_USERS: string;    // 允许登录的 Email 或 Username 白名单 (必填)
+    OAUTH_ALLOWED_USERS_EXTRA?: string; // 追加白名单：只填新增的邮箱/用户名，逗号分隔，自动与 OAUTH_ALLOWED_USERS 合并
     OAUTH_ALLOW_ALL?: string;       // 是否允许所有用户登录 (仅推荐用于测试演示环境)
     JWT_SECRET: string;
     ENCRYPTION_KEY: string;
