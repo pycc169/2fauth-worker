@@ -91,8 +91,9 @@ let pendingRefetch = false
 const handleSuccess = () => {
   console.log('[vault-dbg] handleSuccess, ref=', !!vaultListRef.value)
   activeTab.value = 'vault'
-  // 新增/导入/恢复成功后：强制 vault 查询失效，保证回到列表时拿到最新数据
-  queryClient.invalidateQueries({ queryKey: ['vault'] })
+  // 新增/导入/恢复成功后：直接清掉 vault 查询缓存（不用 invalidate），
+  // 让列表重新挂载时当作全新查询去拉数据，避免拿到旧缓存
+  queryClient.removeQueries({ queryKey: ['vault'] })
   if (vaultListRef.value) {
     nextTick(() => vaultListRef.value?.fetchVault())
   } else {
