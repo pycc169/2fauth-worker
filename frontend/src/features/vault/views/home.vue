@@ -89,7 +89,6 @@ const vaultListRef = ref(null)
 let pendingRefetch = false
 
 const handleSuccess = () => {
-  console.log('[vault-dbg] handleSuccess, ref=', !!vaultListRef.value)
   activeTab.value = 'vault'
   // 新增/导入/恢复成功后：直接清掉 vault 查询缓存（不用 invalidate），
   // 让列表重新挂载时当作全新查询去拉数据，避免拿到旧缓存

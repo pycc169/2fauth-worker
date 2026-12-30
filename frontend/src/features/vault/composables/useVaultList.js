@@ -54,7 +54,6 @@ export function useVaultList(afterLoadRef = null) {
             // queryKey[1] is the search string for THIS query's cache key, provided by Vue Query
             search: (queryKey && queryKey.length > 1) ? queryKey[1] : searchQuery.value
         })
-        console.log('[vault-dbg] fetchVaultPage page=', pageParam, 'count=', res?.vault?.length, 'first=', res?.vault?.[0]?.service)
         return res
     }
 
@@ -83,13 +82,11 @@ export function useVaultList(afterLoadRef = null) {
     })
 
     // 监听数据变化，同步到本地 vault 引用
-    console.log('[vault-dbg] useVaultList setup initial: pages=', data.value?.pages?.length, 'p1first=', data.value?.pages?.[0]?.vault?.[0]?.service)
     watch(data, async (newData) => {
         if (!newData) return
 
         // 智能合并：保留已有账号的 TOTP 实时状态，新增账号初始化响应式属性
         const flatVault = newData.pages.flatMap(p => p.vault || [])
-        console.log('[vault-dbg] watcher fired: pages=', newData.pages.length, 'items=', flatVault.length, 'vaultBefore=', vault.value.length, 'p1first=', newData.pages[0]?.vault?.[0]?.service, 'p2first=', newData.pages[1]?.vault?.[0]?.service)
         const merged = flatVault.map(newAcc => {
             const existing = vault.value.find(a => a.id === newAcc.id)
             if (existing) {
@@ -136,7 +133,6 @@ export function useVaultList(afterLoadRef = null) {
 
         // 3. 一次赋值完成渲染
         vault.value = merged
-        console.log('[vault-dbg] vault.value set: len=', vault.value.length, 'first=', vault.value[0]?.service)
 
         // 无搜索词时异步保存缓存 (包含分类统计)
         if (!searchQuery.value && vaultStore.isUnlocked) {
@@ -157,7 +153,6 @@ export function useVaultList(afterLoadRef = null) {
     // 使用 invalidateQueries 而非 resetQueries：保留缓存仅标记为过期，
     // 切换回账号列表时可立即从缓存显示，后台静默刷新，无需重新拉取所有分页。
     const fetchVault = () => {
-        console.log('[vault-dbg] invalidateQueries called')
         queryClient.invalidateQueries({ queryKey: ['vault'] })
     }
 

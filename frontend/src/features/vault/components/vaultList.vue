@@ -574,7 +574,6 @@ const stopAutoScroll = () => {
 
 
 const handleUnlocked = async () => {
-    console.log('[vault-dbg] handleUnlocked start, isDirty=', vaultStore.isDirty)
     try {
         if (vaultStore.isDirty) {
             fetchVault()
